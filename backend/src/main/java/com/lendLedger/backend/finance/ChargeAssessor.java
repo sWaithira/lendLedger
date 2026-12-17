@@ -2,6 +2,7 @@ package com.lendLedger.backend.finance;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -107,8 +108,12 @@ public final class ChargeAssessor {
         return k;
     }
 
-    /** True when the as-of date is strictly after due date + grace (derived status, ADR-02). */
     public static boolean isOverdue(LoanTerms terms, LocalDate asOf) {
         return asOf.isAfter(terms.overdueStart());
+    }
+
+    /** Whole days since the overdue clock started (due date + grace). 0 when the loan is not overdue. */
+    public static long daysPastDue(LoanTerms terms, LocalDate asOf) {
+        return isOverdue(terms, asOf) ? ChronoUnit.DAYS.between(terms.overdueStart(), asOf) : 0;
     }
 }
